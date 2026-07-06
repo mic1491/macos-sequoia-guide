@@ -17,7 +17,7 @@
 
 ```js
 youtubeQuick: "https://youtu.be/cfpvIxjr-6w",
-youtubeFull: "https://youtu.be/iPLQd7OE0NU",
+youtubeFull: "https://youtu.be/Lnr0bWswBdo",
 ```
 
 其中：

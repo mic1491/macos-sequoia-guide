@@ -1,13 +1,13 @@
 const assets = {
-  quickVideo: "1.MacOS 強制升級-安裝開機檔到硬碟(假如你的設備還能開機).mp4",
-  fullVideo: "2.老Mac強制升級MacOS 13、14、15(一刀未剪版).mp4",
+  quickVideo: "1.先安裝開機檔到硬碟(假如你的設備還能開機).mp4",
+  fullVideo: "2.從0開始安裝Macos_字幕右移流程修正版.mp4",
   youtubeQuick: "https://youtu.be/cfpvIxjr-6w",
-  youtubeFull: "https://youtu.be/iPLQd7OE0NU",
+  youtubeFull: "https://youtu.be/Lnr0bWswBdo",
   pdf: "3.在不受支持的 Mac 上安装 macOS Sequoia (簡易版).pdf",
   oclpPkg: "https://github.com/dortania/OpenCore-Legacy-Patcher/releases/latest/download/OpenCore-Patcher.pkg",
   oclpRelease: "https://github.com/dortania/OpenCore-Legacy-Patcher/releases/latest",
   oclpDocs: "https://dortania.github.io/OpenCore-Legacy-Patcher/",
-  oclpHelper: "下載並安裝OpenCorePatcher.command",
+  oclpHelper: "下載並安裝(補丁驅動)OpenCorePatcher.command",
 };
 
 const steps = [
@@ -46,7 +46,7 @@ const steps = [
     ],
     resources: [
       { label: "OCLP 最新版頁面", detail: "官方 GitHub", href: assets.oclpRelease },
-      { label: "完整一刀未剪版", detail: "影片", href: assets.fullVideo },
+      { label: "從 0 開始安裝影片", detail: "影片", href: assets.fullVideo },
       { label: "簡易 PDF", detail: "文件", href: assets.pdf },
     ],
   },
@@ -67,7 +67,7 @@ const steps = [
       { label: "下載並啟動 OCLP 安裝器", detail: "macOS 腳本", href: assets.oclpHelper },
       { label: "官方 OCLP 安裝器", detail: "最新版 pkg", href: assets.oclpPkg },
       { label: "OCLP 官方教學", detail: "Post-Install", href: assets.oclpDocs },
-      { label: "完整一刀未剪版", detail: "影片", href: assets.fullVideo },
+      { label: "從 0 開始安裝影片", detail: "影片", href: assets.fullVideo },
     ],
   },
   {
@@ -85,7 +85,7 @@ const steps = [
     ],
     resources: [
       { label: "OCLP 官方教學", detail: "文件", href: assets.oclpDocs },
-      { label: "完整一刀未剪版", detail: "影片", href: assets.fullVideo },
+      { label: "從 0 開始安裝影片", detail: "影片", href: assets.fullVideo },
       { label: "簡易 PDF", detail: "文件", href: assets.pdf },
     ],
   },
@@ -94,7 +94,7 @@ const steps = [
 const storageKey = "sequoia-guide-progress-v3";
 const isUsbMode = location.protocol === "file:";
 const state = loadState();
-let activeIndex = 0;
+let activeIndex = getInitialActiveIndex();
 
 const stepList = document.querySelector("#stepList");
 const taskList = document.querySelector("#taskList");
@@ -136,6 +136,7 @@ completeButton.addEventListener("click", () => {
   updateProgress();
 });
 resetButton.addEventListener("click", () => {
+  state.initialized = true;
   state.completed = {};
   state.tasks = {};
   saveState();
@@ -282,16 +283,36 @@ function updateProgress() {
   progressBar.style.width = `${percent}%`;
 }
 
+function getInitialActiveIndex() {
+  return state.initialized ? 2 : 0;
+}
+
 function loadState() {
   try {
     const stored = localStorage.getItem(storageKey);
     if (stored) {
-      return JSON.parse(stored);
+      const parsed = JSON.parse(stored);
+      const hasProgress = Object.keys(parsed.completed || {}).length > 0 || Object.keys(parsed.tasks || {}).length > 0;
+      if (!parsed.initialized && !hasProgress) {
+        return getDefaultState();
+      }
+      return { initialized: true, completed: {}, tasks: {}, ...parsed };
     }
   } catch (error) {
     console.warn("Progress could not be loaded.", error);
   }
-  return { completed: {}, tasks: {} };
+  return getDefaultState();
+}
+
+function getDefaultState() {
+  return {
+    initialized: true,
+    completed: { 0: true, 1: true },
+    tasks: {
+      0: steps[0].tasks.map((_, index) => index),
+      1: steps[1].tasks.map((_, index) => index),
+    },
+  };
 }
 
 function saveState() {
