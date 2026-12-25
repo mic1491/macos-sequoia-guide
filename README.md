@@ -1,5 +1,7 @@
 # macOS Sequoia 強制安裝線上引導
 
+> 2026-12-25：已由新版取代，`index.html` 會轉到 https://mic1491.github.io/apps/guides/old-mac/general/ 。原本的頁面保留在 `original.html`。
+
 這個資料夾是 GitHub Pages 線上發布包。
 
 ## 內容
